@@ -1,17 +1,50 @@
 # Free CSAT Analysis
 
-**Goal**: Turn raw French verbatim from `db.sqlite` into actionable CX insights for Free (telecom operator).
+Purpose: turn raw French verbatims from the SQLite DB into actionable CX insights (sentiment, keywords, visualizations and an HTML report).
 
-**How it works**: Please open the src folder and click the data_aanalyze.py, then run this python file, it will do the analysis.
+Run the analysis
+- From project root (where config.yaml sits):
+  - python -m src.run
+  - Or: python src/run.py
 
-**What this script does**:
-1. Loads table `csat_extract` using pure SQLite + Pandas (no extra installs).
-2. Computes **French-optimized sentiment** (TextBlob + Free-specific negative boosters for words like "résiliation", "attente", "facture").
-3. Extracts key phrases automatically (no LLM needed).
-4. Generates **10 production-grade visuals**:
-   - Sentiment distribution & word cloud
-   - Top keywords + negative topics
-   - Cross-analysis: canal, offer, region, monthly trend, top 15 advisors
-5. Exports everything + HTML report
+Quick overview of main files (src/):
+- src/data_processing.py
+  - Loads config (config.yaml) and reads the DB table.
+  - Cleans text, computes a French‑optimized sentiment score and extracts key phrases.
+  - Returns a DataFrame used by the rest of the pipeline.
+- src/visualization.py
+  - Creates and saves charts and a word cloud to the outputs/ folder.
+  - Provides a helper to embed images as base64 for HTML.
+- src/reporting.py
+  - Builds the HTML report (outputs/FREE_CSAT_REPORT.html) using the visuals and data.
+  - Exports enriched_verbatims.csv alongside the report.
+- src/report_reader.py
+  - Small helper to open or preview the generated HTML report (can use REPORT_PATH env var).
+- src/run.py
+  - Orchestrator: loads config, runs processing, generates visuals and writes the HTML report.
+  - Designed to run as a package (`python -m src.run`) or directly (`python src/run.py`).
 
-**Tech stack**: Pandas • TextBlob (fr) • Seaborn • WordCloud • SQLite (built-in)
+Config
+- Edit `config.yaml` (repo root) to point to your database and correct column names. Default path is `data/db.sqlite`.
+
+Dependencies
+- Activate your venv and install requirements:
+  - pip install -r requirements.txt
+  - Or manually: pip install pandas textblob seaborn wordcloud pyyaml matplotlib
+
+Outputs
+- All outputs (images, HTML report, enriched CSV) are saved to:
+  - /outputs/FREE_CSAT_REPORT.html
+  - /outputs/enriched_verbatims.csv
+  - /outputs/*.png
+
+View the report
+- macOS Terminal:
+  open "outputs/FREE_CSAT_REPORT.html"
+- Python helper:
+  python -c "import webbrowser; webbrowser.open('file://' + '$(pwd)/outputs/FREE_CSAT_REPORT.html')"
+- VS Code: open `outputs/FREE_CSAT_REPORT.html` in the Explorer and use Live Server or open in default browser.
+
+Notes
+- Run from the project root for correct config resolution.
+- If switching machines, ensure `config.yaml` paths and the virtual environment are set up.

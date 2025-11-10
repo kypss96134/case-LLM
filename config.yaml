@@ -1,0 +1,9 @@
+database:
+  path: "data/db.sqlite"
+  table_name: "csat_extract"
+  text_column: "commentaire"      # Your verbatim column
+  date_column: "date_contact"
+  canal_column: "canal"
+  offer_column: "offer_label"
+  region_column: "nom_region"
+  advisor_column: "id_conseiller"
